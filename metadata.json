@@ -1,0 +1,8 @@
+{
+  "name": "SWAD AI",
+  "description": "SWAD AI is a modern text-based artificial intelligence chatting platform for Bengali and English users.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

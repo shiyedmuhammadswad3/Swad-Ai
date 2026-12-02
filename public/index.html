@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="theme-color" content="#0A2F1D">
+  <title>SWAD AI — Text AI Chatting Platform</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-primary: #0A2F1D;
+      --bg-secondary: #0D3A24;
+      --bg-deep: #062014;
+      --card-bg: rgba(19, 64, 33, 0.45);
+      --card-border: rgba(224, 169, 109, 0.25);
+      --card-hover-border: rgba(224, 169, 109, 0.5);
+      --rose-gold: #E0A96D;
+      --light-rose-gold: #F2CDA0;
+      --text-primary: #F4F7F6;
+      --text-secondary: #C0D9CE;
+      --user-bubble: linear-gradient(135deg, #0D3A24, #134021);
+      --ai-bubble: rgba(19, 64, 33, 0.65);
+      --shadow-color: rgba(0, 0, 0, 0.4);
+      --input-bg: #134021;
+      --input-border: #2E5A3E;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #F4F7F6;
+      --bg-secondary: #E2EFEA;
+      --bg-deep: #D0E4DC;
+      --card-bg: rgba(255, 255, 255, 0.75);
+      --card-border: rgba(168, 114, 53, 0.3);
+      --card-hover-border: rgba(168, 114, 53, 0.6);
+      --rose-gold: #B87A39;
+      --light-rose-gold: #965F28;
+      --text-primary: #062014;
+      --text-secondary: #2C4A3B;
+      --user-bubble: linear-gradient(135deg, #0D3A24, #134021);
+      --ai-bubble: rgba(225, 238, 232, 0.9);
+      --shadow-color: rgba(6, 32, 20, 0.1);
+      --input-bg: #FFFFFF;
+      --input-border: #BCD6CA;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', 'Hind Siliguri', 'Inter', sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Background Orbs & Canvas */
+    .floating-orb {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(224, 169, 109, 0.18) 0%, rgba(10, 47, 29, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatGlow 8s infinite alternate ease-in-out;
+    }
+    @keyframes floatGlow {
+      0% { transform: translateY(0px) scale(1); opacity: 0.4; }
+      100% { transform: translateY(-25px) scale(1.08); opacity: 0.8; }
+    }
+
+    #neuralCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.25;
+    }
+
+    /* Glassmorphism Styles */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 1.5rem;
+      box-shadow: 0 15px 30px -10px var(--shadow-color);
+    }
+    .glass-card:hover {
+      border-color: var(--card-hover-border);
+    }
+
+    .glass-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+    }
+
+    /* Accent Text & Buttons */
+    .accent-text {
+      background: linear-gradient(135deg, var(--rose-gold), var(--light-rose-gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-premium {
+      background: linear-gradient(90deg, #E0A96D 0%, #F2CDA0 50%, #E0A96D 100%);
+      border: none;
+      color: #0A2F1D;
+      font-weight: 600;
+      border-radius: 40px;
+      padding: 10px 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 16px rgba(224, 169, 109, 0.25);
+    }
+    .btn-premium:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(224, 169, 109, 0.4);
+      filter: brightness(1.03);
+    }
+    .btn-premium:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      background: rgba(224, 169, 109, 0.12);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(224, 169, 109, 0.25);
+      color: var(--rose-gold);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--rose-gold); border-radius: 12px; }
+
+    /* Layout Wrapper */
+    #appWrapper {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Header Navbar */
+    header {
+      height: 64px;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #0D3A24, #E0A96D);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      font-size: 1.1rem;
+      box-shadow: 0 0 10px rgba(224, 169, 109, 0.4);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Main Grid Structure */
+    .main-container {
+      flex: 1;
+      display: flex;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.2rem;
+      gap: 1.2rem;
+      position: relative;
+    }
+
+    /* Desktop Sidebar */
+    aside.desktop-sidebar {
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    .nav-btn:hover {
+      background: rgba(224, 169, 109, 0.1);
+      color: var(--rose-gold);
+    }
+    .nav-btn.active {
+      background: rgba(224, 169, 109, 0.18);
+      color: var(--rose-gold);
+      border-color: var(--card-border);
+      font-weight: 600;
+    }
+
+    /* Sidebar Conversations List */
+    .sidebar-history {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 1rem;
+    }
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+    .history-item:hover, .history-item.active {
+      background: rgba(224, 169, 109, 0.15);
+      color: var(--text-primary);
+    }
+    .history-item .item-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+    .history-item .actions {
+      display: none;
+      gap: 6px;
+    }
+    .history-item:hover .actions {
+      display: flex;
+    }
+    .history-action-btn {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      padding: 2px 4px;
+    }
+    .history-action-btn:hover { color: var(--rose-gold); }
+
+    /* Content Area */
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .view-section {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      animation: fadeIn 0.3s ease;
+    }
+    .view-section.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dashboard View */
+    .welcome-card {
+      padding: 2.5rem 2rem;
+      text-align: center;
+      margin-bottom: 1.2rem;
+    }
+
+    /* FAQ Accordion Section */
+    .faq-container {
+      margin-top: 1.2rem;
+      padding: 1.5rem;
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 0;
+    }
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+    .faq-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: color 0.2s;
+    }
+    .faq-question:hover {
+      color: var(--rose-gold);
+    }
+    .faq-question i {
+      transition: transform 0.3s ease;
+      color: var(--rose-gold);
+      font-size: 0.85rem;
+    }
+    .faq-item.active .faq-question i {
+      transform: rotate(180deg);
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .faq-item.active .faq-answer {
+      max-height: 200px;
+      padding-top: 8px;
+    }
+
+    /* Chat View */
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .message-row {
+      display: flex;
+      gap: 12px;
+      max-width: 85%;
+      align-items: flex-start;
+    }
+    .message-row.user-row {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .message-row.ai-row {
+      align-self: flex-start;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+    }
+    .avatar.user-avatar { background: var(--bg-secondary); color: var(--rose-gold); border: 1px solid var(--card-border); }
+    .avatar.ai-avatar { background: var(--rose-gold); color: #0A2F1D; font-weight: bold; }
+
+    .message-bubble {
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      word-break: break-word;
+      position: relative;
+    }
+    .message-row.user-row .message-bubble {
+      background: var(--user-bubble);
+      color: #F4F7F6;
+      border-radius: 20px 20px 4px 20px;
+      border: 1px solid rgba(224, 169, 109, 0.2);
+    }
+    .message-row.ai-row .message-bubble {
+      background: var(--ai-bubble);
+      border-radius: 20px 20px 20px 4px;
+      border-left: 3px solid var(--rose-gold);
+    }
+
+    /* Message Code & Markdown format */
+    .message-bubble pre {
+      background: #062014;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: monospace;
+      margin: 8px 0;
+      border: 1px solid var(--card-border);
+      color: #F2CDA0;
+    }
+    .message-bubble code {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+    .msg-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .msg-action-btn {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+    .msg-action-btn:hover { color: var(--rose-gold); }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--rose-gold);
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* Prompts Suggestions */
+    .suggestions-container {
+      display: flex;
+      gap: 8px;
+      padding: 0 1.2rem 8px 1.2rem;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .prompt-chip {
+      background: rgba(19, 64, 33, 0.4);
+      border: 1px solid var(--card-border);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .prompt-chip:hover {
+      border-color: var(--rose-gold);
+      color: var(--rose-gold);
+      background: rgba(224, 169, 109, 0.1);
+    }
+
+    /* Text-Only Composer */
+    .chat-composer {
+      padding: 12px 1.2rem 1.2rem 1.2rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .composer-input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+    .composer-input-wrapper textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 24px;
+      padding: 12px 18px;
+      color: var(--text-primary);
+      resize: none;
+      max-height: 120px;
+      min-height: 48px;
+      outline: none;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+    .composer-input-wrapper textarea:focus {
+      border-color: var(--rose-gold);
+      box-shadow: 0 0 0 2px rgba(224, 169, 109, 0.2);
+    }
+    .send-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    /* Search input */
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 20px;
+      padding: 8px 14px 8px 34px;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    /* History & Settings Tables/Cards */
+    .history-card-item {
+      padding: 1rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .settings-group {
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 38px;
+      justify-content: space-around;
+      padding: 8px 12px;
+      z-index: 1000;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 25px var(--shadow-color);
+    }
+    .bottom-nav .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-decoration: none;
+      gap: 3px;
+    }
+    .bottom-nav .nav-item i { font-size: 1.2rem; }
+    .bottom-nav .nav-item.active {
+      color: var(--rose-gold);
+      font-weight: 600;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      padding: 10px 18px;
+      border-radius: 30px;
+      border: 1px solid var(--rose-gold);
+      box-shadow: 0 8px 20px var(--shadow-color);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 868px) {
+      aside.desktop-sidebar { display: none; }
+      .bottom-nav { display: flex; }
+      .main-container { padding-bottom: 90px; }
+      .chat-container { height: calc(100vh - 160px); }
+      .message-row { max-width: 92%; }
+      header { padding: 0 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Glow Orbs & Neural Background Canvas -->
+  <div class="floating-orb" style="top:10%; right:-80px;"></div>
+  <div class="floating-orb" style="bottom:10%; left:-100px; width:380px; opacity:0.35;"></div>
+  <canvas id="neuralCanvas"></canvas>
+
+  <div id="appWrapper">
+
+    <!-- Header / Navbar -->
+    <header class="glass-panel">
+      <div class="brand" id="brandBtn">
+        <div class="brand-logo"><i class="fas fa-brain"></i></div>
+        <div>Swad <span class="accent-text">AI</span></div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-premium" style="padding: 6px 14px; font-size: 0.85rem;" id="quickNewChatBtn">
+          <i class="fas fa-plus"></i> <span data-i18n="newChat">নতুন চ্যাট</span>
+        </button>
+        <button class="btn-secondary" id="themeToggleBtn" title="Theme Toggle">
+          <i class="fas fa-sun" id="themeIcon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+      <!-- Desktop Sidebar -->
+      <aside class="desktop-sidebar">
+        <div class="glass-card" style="padding: 1rem;">
+          <div class="nav-menu">
+            <div class="nav-btn active" data-view="dashboard">
+              <i class="fas fa-chart-pie"></i> <span data-i18n="navDashboard">ড্যাশবোর্ড</span>
+            </div>
+            <div class="nav-btn" data-view="chat">
+              <i class="fas fa-comments"></i> <span data-i18n="navChat">এআই চ্যাট</span>
+            </div>
+            <div class="nav-btn" data-view="history">
+              <i class="fas fa-history"></i> <span data-i18n="navHistory">চ্যাট হিস্ট্রি</span>
+            </div>
+            <div class="nav-btn" data-view="settings">
+              <i class="fas fa-cog"></i> <span data-i18n="navSettings">সেটিংস</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Recent Conversations -->
+        <div class="glass-card sidebar-history">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-weight: 600; font-size: 0.9rem;" data-i18n="recentChats">সাম্প্রতিক চ্যাট</span>
+            <i class="fas fa-clock accent-text" style="font-size: 0.85rem;"></i>
+          </div>
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="sidebarSearchInput" placeholder="খুঁজুন..." data-i18n-ph="searchPlaceholder">
+          </div>
+          <div class="history-list" id="sidebarHistoryList">
+            <!-- Dynamic local history -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Content Views -->
+      <main class="content-area">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section class="view-section active" id="view-dashboard">
+          <div class="glass-card welcome-card">
+            <h1 style="font-size: 2.2rem; font-weight: 700; margin-bottom: 0.5rem;">
+             Swad <span class="accent-text">AI</span>
+            </h1>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 1.5rem auto; font-size: 1.05rem;" data-i18n="heroSubtitle">
+              স্বাগতম আপনাকে কীভাবে সাহায্য করতে পারি?
+            </p>
+            <button class="btn-premium" id="dashStartChatBtn" style="padding: 12px 28px; font-size: 1rem;">
+              <i class="fas fa-paper-plane"></i> <span data-i18n="startChatting">চ্যাট শুরু করুন</span>
+            </button>
+          </div>
+
+          <!-- Recent Activity Card -->
+          <div class="glass-card" style="padding: 1.2rem; margin-bottom: 1.2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <h3 style="font-size: 1.1rem; font-weight: 600;" data-i18n="recentConversations">সাম্প্রতিক কথোপকথন তালিকা</h3>
+              <button class="btn-secondary" id="dashViewAllHistoryBtn" style="font-size: 0.8rem; padding: 4px 12px;" data-i18n="viewAll">সব দেখুন</button>
+            </div>
+            <div id="dashRecentList">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- FAQ Accordion Section -->
+          <div class="glass-card faq-container">
+            <h3 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem;" data-i18n="faqTitle">সচরাচর জিজ্ঞাসিত প্রশ্নাবলী (FAQ)</h3>
+            
+            <div class="faq-item">
+              <div class="faq-question">
+                <span>1. What is Swad AI?</span>
+                <i class="fas fa-chevron-down"></i>
+              </div>
+              <div class="faq-answer">
+                Swad AI is a modern text-based artificial intelligence chatting platform designed for fast responses, code assistance, and a clean interface.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <span>2. How do I start a new conversation?</span>
+                <i class="fas fa-chevron-down"></i>
+              </div>
+              <div class="faq-answer">
+                You can easily start a new conversation by clicking the "নতুন চ্যাট" (New Chat) button located in the header or sidebar at any time.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <span>3. Are my conversations saved?</span>
+                <i class="fas fa-chevron-down"></i>
+              </div>
+              <div class="faq-answer">
+                ​Yes! All your chats are safely stored, ensuring that no one else can see them, and you can view or search for them at any time later.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <span>4. Can Swad AI work without an internet connection?</span>
+                <i class="fas fa-chevron-down"></i>
+              </div>
+              <div class="faq-answer">
+                Yes, since this prototype version uses a local simulation engine, it can generate basic AI responses even without an internet connection. However, full and advanced features require internet access and backend server connectivity.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <span>5. Can I use Swad AI on mobile devices?</span>
+                <i class="fas fa-chevron-down"></i>
+              </div>
+              <div class="faq-answer">
+                Yes, Swad AI features a fully responsive design with a bottom navigation bar optimized for mobile and tablet screens.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. AI CHAT INTERFACE VIEW -->
+        <section class="view-section" id="view-chat">
+          <div class="glass-card chat-container">
+            <!-- Messages Area -->
+            <div class="chat-messages" id="chatMessages">
+              <!-- Dynamically Populated Messages -->
+            </div>
+
+            <!-- Prompts Suggestions -->
+            <div class="suggestions-container" id="suggestionsContainer">
+              <div class="prompt-chip" data-prompt="একটি ফিউচারিস্টিক স্টার্টআপের বিজনেস প্ল্যান লিখে দাও।">
+                <i class="fas fa-lightbulb accent-text"></i> Business Plan
+              </div>
+              <div class="prompt-chip" data-prompt="পাইথন দিয়ে কিভাবে একটি সিম্পল চ্যাটবট বানাবো?">
+                <i class="fas fa-code accent-text"></i> Python Chatbot Code
+              </div>
+              <div class="prompt-chip" data-prompt="বাংলা সাহিত্য ও কবিতার ইতিহাস সংক্ষেপে আলোচনা করো।">
+                <i class="fas fa-book-open accent-text"></i> Bengali Literature
+              </div>
+              <div class="prompt-chip" data-prompt="সহজ ভাষায় কোয়ান্টাম কম্পিউটিং ব্যাখ্যা করো।">
+                <i class="fas fa-atom accent-text"></i> Quantum Computing
+              </div>
+            </div>
+
+            <!-- Text-Only Composer -->
+            <div class="chat-composer glass-panel" style="border-radius: 0 0 1.5rem 1.5rem;">
+              <div class="composer-input-wrapper">
+                <textarea id="chatInput" placeholder="Swad AI-কে প্রশ্ন করুন..." rows="1" data-i18n-ph="inputPlaceholder"></textarea>
+              </div>
+              <button class="btn-premium send-btn" id="sendMessageBtn" title="Send Message">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CHAT HISTORY VIEW -->
+        <section class="view-section" id="view-history">
+          <div class="glass-card" style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; flex-wrap: wrap; gap: 10px;">
+              <h2 style="font-size: 1.4rem; font-weight: 600;" data-i18n="historyTitle">সম্পূর্ণ চ্যাট ইতিহাস</h2>
+              <div class="search-box" style="margin-bottom: 0; min-width: 220px;">
+                <i class="fas fa-search"></i>
+                <input type="text" id="fullHistorySearchInput" placeholder="ইতিহাস খুঁজুন..." data-i18n-ph="searchHistoryPh">
+              </div>
+            </div>
+            <div id="fullHistoryContainer">
+              <!-- Full history list rendered via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. SETTINGS VIEW -->
+        <section class="view-section" id="view-settings">
+          <div class="glass-card settings-group">
+            <h2 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;" data-i18n="settingsTitle">প্ল্যাটফর্ম সেটিংস</h2>
+
+            <!-- Theme Setting -->
+            <div class="setting-row">
+              <div>
+                <div style="font-weight: 500;" data-i18n="themeLabel">থিম সিলেক্টর</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);" data-i18n="themeDesc">ডার্ক বা লাইট মোড নির্বাচন করুন</div>
+              </div>
+              <button class="btn-secondary" id="settingThemeToggle">
+                <i class="fas fa-adjust"></i> <span id="themeSettingState">Dark Mode</span>
+              </button>
+            </div>
+
+            <!-- Language Setting -->
+            <div class="setting-row">
+              <div>
+                <div style="font-weight: 500;" data-i18n="langLabel">ভাষা নির্বাচন (Language)</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);" data-i18n="langDesc">বাংলা অথবা English বেছে নিন</div>
+              </div>
+              <select id="langSelect" style="background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-primary); padding: 6px 12px; border-radius: 12px; outline: none; cursor: pointer;">
+                <option value="bn">বাংলা (Bengali)</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+
+            <!-- Clear Storage -->
+            <div class="setting-row">
+              <div>
+                <div style="font-weight: 500; color: #FF6B6B;" data-i18n="clearHistoryLabel">হিস্ট্রি রিসেট করুন</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);" data-i18n="clearHistoryDesc">ব্রাউজারে সংরক্ষিত সমস্ত চ্যাট ডিলিট হয়ে যাবে</div>
+              </div>
+              <button class="btn-secondary" id="clearAllHistoryBtn" style="border-color: rgba(255,107,107,0.4); color: #FF6B6B;">
+                <i class="fas fa-trash-alt"></i> <span data-i18n="clearAllBtn">সব মুছুন</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- About SWAD AI -->
+          <div class="glass-card settings-group">
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.8rem;" data-i18n="aboutTitle">Swad AI সম্পর্কে</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.8rem;" data-i18n="aboutText">
+              Swad AI হলো একটি আধুনিক টেক্সট-ভিত্তিক আর্টিফিশিয়াল ইন্টেলিজেন্স চ্যাটিং প্ল্যাটফর্ম। এটি দ্রুত উত্তর প্রদান এবং ব্যবহারকারী বান্ধব ইন্টারফেস দেওয়ার জন্য ডিজাইন করা হয়েছে।
+            </p>
+            <div style="font-size: 0.85rem; color: var(--rose-gold); font-weight: 500;">
+              Founder: Saiyed Muhammad Swad
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
+              Tagline: Your Intelligence. Your Creativity. One Platform.
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" data-view="dashboard">
+        <i class="fas fa-chart-pie"></i><span data-i18n="navDashboard">ড্যাশবোর্ড</span>
+      </div>
+      <div class="nav-item" data-view="chat">
+        <i class="fas fa-comments"></i><span data-i18n="navChat">চ্যাট</span>
+      </div>
+      <div class="nav-item" data-view="history">
+        <i class="fas fa-history"></i><span data-i18n="navHistory">ইতিহাস</span>
+      </div>
+      <div class="nav-item" data-view="settings">
+        <i class="fas fa-cog"></i><span data-i18n="navSettings">সেটিংস</span>
+      </div>
+    </nav>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 1rem; font-size: 0.8rem; color: var(--text-secondary); border-top: 1px solid var(--card-border); margin-top: auto;">
+      © 2026 Saiyed Muhammad Swad. All Rights Reserved.
+    </footer>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast" id="toast">
+    <i class="fas fa-info-circle accent-text"></i>
+    <span id="toastMsg">মেসেজ কপি করা হয়েছে!</span>
+  </div>
+
+  <!-- JavaScript Implementation -->
+  <script>
+    /* ==========================================================================
+       1. TRANSLATION DICTIONARIES & STATE MANAGEMENT
+       ========================================================================== */
+    const translations = {
+      bn: {
+        newChat: "নতুন চ্যাট",
+        navDashboard: "ড্যাশবোর্ড",
+        navChat: "এআই চ্যাট",
+        navHistory: "চ্যাট হিস্ট্রি",
+        navSettings: "সেটিংস",
+        recentChats: "সাম্প্রতিক চ্যাট",
+        searchPlaceholder: "খুঁজুন...",
+        heroSubtitle: "স্বাগতম, অল-ইন-ওয়ান ক্রিয়েটিভ সুপারইন্টেলিজেন্স প্লাটফর্মে। আজ আপনাকে কীভাবে সাহায্য করতে পারি?",
+        startChatting: "চ্যাট শুরু করুন",
+        recentConversations: "সাম্প্রতিক কথোপকথন তালিকা",
+        viewAll: "সব দেখুন",
+        faqTitle: "সচরাচর জিজ্ঞাসিত প্রশ্নাবলী (FAQ)",
+        inputPlaceholder: "Swad AI-কে প্রশ্ন করুন...",
+        historyTitle: "সম্পূর্ণ চ্যাট ইতিহাস",
+        searchHistoryPh: "ইতিহাস খুঁজুন...",
+        settingsTitle: "প্ল্যাটফর্ম সেটিংস",
+        themeLabel: "থিম সিলেক্টর",
+        themeDesc: "ডার্ক বা লাইট মোড নির্বাচন করুন",
+        langLabel: "ভাষা নির্বাচন (Language)",
+        langDesc: "বাংলা অথবা English বেছে নিন",
+        clearHistoryLabel: "হিস্ট্রি রিসেট করুন",
+        clearHistoryDesc: "ব্রাউজারে সংরক্ষিত সমস্ত চ্যাট ডিলিট হয়ে যাবে",
+        clearAllBtn: "সব মুছুন",
+        aboutTitle: "Swad AI সম্পর্কে",
+        aboutText: "Swad AI হলো একটি আধুনিক টেক্সট-ভিত্তিক আর্টিফিশিয়াল ইন্টেলিজেন্স চ্যাটিং প্ল্যাটফর্ম। এটি দ্রুত উত্তর প্রদান এবং ব্যবহারকারী বান্ধব ইন্টারফেস দেওয়ার জন্য ডিজাইন করা হয়েছে।",
+        noHistory: "কোনো চ্যাট ইতিহাস পাওয়া যায়নি। নতুন একটি শুরু করুন!",
+        welcomeChat: "হ্যালো! আমি Swad AI। আমি আপনাকে কীভাবে সাহায্য করতে পারি? যেকোনো প্রশ্ন টাইপ করুন।",
+        copied: "মেসেজ ক্লিপবোর্ডে কপি করা হয়েছে!",
+        deleted: "চ্যাট ডিলিট করা হয়েছে!",
+        clearedAll: "সমস্ত ইতিহাস মুছে ফেলা হয়েছে!",
+        errNetwork: "নেটওয়ার্ক সংযোগে সমস্যা হয়েছে। অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+        errRateLimit: "এই মুহূর্তে অনেক বেশি অনুরোধ পাঠানো হয়েছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।",
+        errServer: "সার্ভার থেকে উত্তর পাওয়া যায়নি। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
+        errTimeout: "উত্তর তৈরি হতে বেশি সময় লেগেছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+        errUnavailable: "এআই সেবা এই মুহূর্তে প্রস্তুত নয়। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+        errHtmlResponse: "সার্ভার থেকে JSON-এর বদলে একটি HTML পেজ পাওয়া গেছে। ব্যাকএন্ড সার্ভার সঠিকভাবে চলছে কিনা যাচাই করুন।",
+        requestInProgress: "অনুগ্রহ করে বর্তমান উত্তরের জন্য অপেক্ষা করুন..."
+      },
+      en: {
+        newChat: "New Chat",
+        navDashboard: "Dashboard",
+        navChat: "AI Chat",
+        navHistory: "History",
+        navSettings: "Settings",
+        recentChats: "Recent Chats",
+        searchPlaceholder: "Search...",
+        heroSubtitle: "How can I help you today?",
+        startChatting: "Start Chatting",
+        recentConversations: "Recent Conversations List",
+        viewAll: "View All",
+        faqTitle: "Frequently Asked Questions (FAQ)",
+        inputPlaceholder: "Ask Swad AI anything...",
+        historyTitle: "Complete Chat History",
+        searchHistoryPh: "Search history...",
+        settingsTitle: "Platform Settings",
+        themeLabel: "Theme Selector",
+        themeDesc: "Switch between Dark and Light mode",
+        langLabel: "Language Selection",
+        langDesc: "Choose Bengali or English",
+        clearHistoryLabel: "Reset History",
+        clearHistoryDesc: "Delete all saved conversations from local storage",
+        clearAllBtn: "Clear All",
+        aboutTitle: "About Swad AI",
+        aboutText: "Swad AI is a modern text-based artificial intelligence chatting platform designed to deliver fast responses and a premium UI experience.",
+        noHistory: "No conversation history found. Start a new chat!",
+        welcomeChat: "Hello! I am Swad AI. How can I assist you today? Type any question to get started.",
+        copied: "Message copied to clipboard!",
+        deleted: "Conversation deleted!",
+        clearedAll: "All chat history cleared!",
+        errNetwork: "Network connection error. Please check your internet connection and try again.",
+        errRateLimit: "Too many requests right now. Please wait a moment and try again.",
+        errServer: "Failed to get a response from the server. Please try again shortly.",
+        errTimeout: "The request timed out. Please try again.",
+        errUnavailable: "The AI service is currently unavailable. Please try again later.",
+        errHtmlResponse: "The server returned an HTML page instead of a JSON API response. Please verify the backend server is running.",
+        requestInProgress: "Please wait for the current response to finish..."
+      }
+    };
+
+    // State Variables
+    let currentLang = localStorage.getItem('swad_lang') || 'bn';
+    let currentTheme = localStorage.getItem('swad_theme') || 'dark';
+    let conversations = JSON.parse(localStorage.getItem('swad_conversations')) || [];
+    let currentChatId = null;
+    let isSending = false;
+
+    /* ==========================================================================
+       2. DOM ELEMENTS
+       ========================================================================== */
+    const appViews = document.querySelectorAll('.view-section');
+    const navButtons = document.querySelectorAll('[data-view]');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const settingThemeToggle = document.getElementById('settingThemeToggle');
+    const themeSettingState = document.getElementById('themeSettingState');
+    const langSelect = document.getElementById('langSelect');
+    const toastEl = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+
+    const chatMessagesEl = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendMessageBtn = document.getElementById('sendMessageBtn');
+    const quickNewChatBtn = document.getElementById('quickNewChatBtn');
+    const dashStartChatBtn = document.getElementById('dashStartChatBtn');
+    
+    const sidebarHistoryList = document.getElementById('sidebarHistoryList');
+    const sidebarSearchInput = document.getElementById('sidebarSearchInput');
+    const fullHistoryContainer = document.getElementById('fullHistoryContainer');
+    const fullHistorySearchInput = document.getElementById('fullHistorySearchInput');
+    const clearAllHistoryBtn = document.getElementById('clearAllHistoryBtn');
+
+    /* ==========================================================================
+       3. INITIALIZATION & THEME / LANG HANDLERS
+       ========================================================================== */
+    function initApp() {
+      applyTheme(currentTheme);
+      applyLanguage(currentLang);
+      langSelect.value = currentLang;
+
+      if (conversations.length === 0) {
+        createNewConversation(false);
+      } else {
+        currentChatId = conversations[0].id;
+      }
+
+      renderSidebarHistory();
+      renderDashboardRecent();
+      renderChatMessages();
+
+      // Setup FAQ Accordion behavior
+      setupFaqAccordion();
+
+      // Setup Canvas Animation
+      setupNeuralCanvas();
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('swad_theme', theme);
+      if (theme === 'light') {
+        themeIcon.className = 'fas fa-moon';
+        themeSettingState.textContent = 'Light Mode';
+      } else {
+        themeIcon.className = 'fas fa-sun';
+        themeSettingState.textContent = 'Dark Mode';
+      }
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('swad_lang', lang);
+      const dict = translations[lang];
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+    }
+
+    function showToast(message) {
+      toastMsg.textContent = message;
+      toastEl.style.display = 'flex';
+      setTimeout(() => { toastEl.style.display = 'none'; }, 2500);
+    }
+
+    /* ==========================================================================
+       4. VIEW SWITCHING & ROUTING
+       ========================================================================== */
+    function switchView(viewName) {
+      appViews.forEach(v => v.classList.remove('active'));
+      const targetView = document.getElementById(`view-${viewName}`);
+      if (targetView) targetView.classList.add('active');
+
+      navButtons.forEach(btn => {
+        if (btn.getAttribute('data-view') === viewName) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      if (viewName === 'history') renderFullHistory();
+      if (viewName === 'dashboard') renderDashboardRecent();
+      if (viewName === 'chat') {
+        scrollToBottom();
+        chatInput.focus();
+      }
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const view = btn.getAttribute('data-view');
+        switchView(view);
+      });
+    });
+
+    document.getElementById('brandBtn').addEventListener('click', () => switchView('dashboard'));
+    dashStartChatBtn.addEventListener('click', () => switchView('chat'));
+    document.getElementById('dashViewAllHistoryBtn').addEventListener('click', () => switchView('history'));
+
+    /* ==========================================================================
+       5. LOCALSTORAGE CONVERSATION MANAGEMENT
+       ========================================================================== */
+    function saveConversations() {
+      localStorage.setItem('swad_conversations', JSON.stringify(conversations));
+      renderSidebarHistory();
+      renderDashboardRecent();
+    }
+
+    function createNewConversation(switchToChat = true) {
+      const newId = 'chat_' + Date.now();
+      const newConv = {
+        id: newId,
+        title: currentLang === 'bn' ? 'নতুন কথোপকথন' : 'New Conversation',
+        createdAt: new Date().toLocaleDateString(),
+        messages: [
+          {
+            sender: 'ai',
+            text: translations[currentLang].welcomeChat,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }
+        ]
+      };
+      conversations.unshift(newConv);
+      currentChatId = newId;
+      saveConversations();
+      renderChatMessages();
+
+      if (switchToChat) {
+        switchView('chat');
+      }
+    }
+
+    function getCurrentConversation() {
+      return conversations.find(c => c.id === currentChatId) || conversations[0];
+    }
+
+    function deleteConversation(id, e) {
+      if (e) e.stopPropagation();
+      conversations = conversations.filter(c => c.id !== id);
+      if (conversations.length === 0) {
+        createNewConversation(false);
+      } else if (currentChatId === id) {
+        currentChatId = conversations[0].id;
+      }
+      saveConversations();
+      renderChatMessages();
+      renderFullHistory();
+      showToast(translations[currentLang].deleted);
+    }
+
+    function renameConversation(id, e) {
+      if (e) e.stopPropagation();
+      const conv = conversations.find(c => c.id === id);
+      if (!conv) return;
+      const newTitle = prompt(currentLang === 'bn' ? 'নতুন শিরোনাম দিন:' : 'Enter new title:', conv.title);
+      if (newTitle && newTitle.trim()) {
+        conv.title = newTitle.trim();
+        saveConversations();
+        renderChatMessages();
+        renderFullHistory();
+      }
+    }
+
+    /* ==========================================================================
+       6. RENDERING FUNCTIONS (SIDEBAR, MESSAGES, HISTORY, FAQ)
+       ========================================================================== */
+    function renderSidebarHistory(filterText = '') {
+      sidebarHistoryList.innerHTML = '';
+      const filtered = conversations.filter(c => c.title.toLowerCase().includes(filterText.toLowerCase()));
+
+      if (filtered.length === 0) {
+        sidebarHistoryList.innerHTML = `<div style="font-size:0.8rem; color:var(--text-secondary); padding:8px;">${translations[currentLang].noHistory}</div>`;
+        return;
+      }
+
+      filtered.forEach(conv => {
+        const item = document.createElement('div');
+        item.className = `history-item ${conv.id === currentChatId ? 'active' : ''}`;
+        item.innerHTML = `
+          <div class="item-title"><i class="far fa-comment-alt" style="margin-right:6px;"></i> ${escapeHtml(conv.title)}</div>
+          <div class="actions">
+            <span class="history-action-btn edit-btn" title="Rename"><i class="fas fa-pen"></i></span>
+            <span class="history-action-btn del-btn" title="Delete"><i class="fas fa-trash"></i></span>
+          </div>
+        `;
+
+        item.addEventListener('click', () => {
+          currentChatId = conv.id;
+          renderSidebarHistory();
+          renderChatMessages();
+          switchView('chat');
+        });
+
+        item.querySelector('.edit-btn').addEventListener('click', (e) => renameConversation(conv.id, e));
+        item.querySelector('.del-btn').addEventListener('click', (e) => deleteConversation(conv.id, e));
+
+        sidebarHistoryList.appendChild(item);
+      });
+    }
+
+    function renderChatMessages() {
+      const conv = getCurrentConversation();
+      if (!conv) return;
+
+      chatMessagesEl.innerHTML = '';
+
+      conv.messages.forEach((msg, idx) => {
+        const row = document.createElement('div');
+        row.className = `message-row ${msg.sender === 'user' ? 'user-row' : 'ai-row'}`;
+
+        const isUser = msg.sender === 'user';
+        const avatarHtml = isUser 
+          ? `<div class="avatar user-avatar"><i class="fas fa-user"></i></div>`
+          : `<div class="avatar ai-avatar">S</div>`;
+
+        const formattedContent = formatMessageText(msg.text);
+
+        row.innerHTML = `
+          ${avatarHtml}
+          <div>
+            <div class="message-bubble">${formattedContent}</div>
+            <div class="msg-actions" style="${isUser ? 'justify-content: flex-end;' : ''}">
+              <span class="msg-action-btn copy-btn" data-text="${escapeHtml(msg.text)}"><i class="far fa-copy"></i> Copy</span>
+              ${!isUser ? `<span class="msg-action-btn regen-btn" data-idx="${idx}"><i class="fas fa-redo-alt"></i> Regenerate</span>` : ''}
+              <span style="opacity: 0.6; margin-left: 6px;">${msg.timestamp || ''}</span>
+            </div>
+          </div>
+        `;
+
+        // Attach Copy
+        row.querySelector('.copy-btn').addEventListener('click', () => {
+          copyToClipboard(msg.text);
+        });
+
+        // Attach Regenerate
+        if (!isUser) {
+          const regenBtn = row.querySelector('.regen-btn');
+          if (regenBtn) {
+            regenBtn.addEventListener('click', () => triggerRegenerate(idx));
+          }
+        }
+
+        chatMessagesEl.appendChild(row);
+      });
+
+      scrollToBottom();
+    }
+
+    function renderDashboardRecent() {
+      const dashRecentList = document.getElementById('dashRecentList');
+      dashRecentList.innerHTML = '';
+
+      if (conversations.length === 0) {
+        dashRecentList.innerHTML = `<div style="color:var(--text-secondary); font-size:0.9rem;">${translations[currentLang].noHistory}</div>`;
+        return;
+      }
+
+      conversations.slice(0, 4).forEach(conv => {
+        const item = document.createElement('div');
+        item.className = 'history-card-item glass-card';
+        item.style.cursor = 'pointer';
+        item.innerHTML = `
+          <div>
+            <div style="font-weight: 600;"><i class="fas fa-message accent-text" style="margin-right:8px;"></i> ${escapeHtml(conv.title)}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">${conv.createdAt} — ${conv.messages.length} msgs</div>
+          </div>
+          <button class="btn-secondary" style="font-size: 0.8rem;"><i class="fas fa-chevron-right"></i></button>
+        `;
+        item.addEventListener('click', () => {
+          currentChatId = conv.id;
+          renderSidebarHistory();
+          renderChatMessages();
+          switchView('chat');
+        });
+        dashRecentList.appendChild(item);
+      });
+    }
+
+    function renderFullHistory(filterText = '') {
+      fullHistoryContainer.innerHTML = '';
+      const filtered = conversations.filter(c => c.title.toLowerCase().includes(filterText.toLowerCase()));
+
+      if (filtered.length === 0) {
+        fullHistoryContainer.innerHTML = `<div style="color:var(--text-secondary); font-size:0.9rem;">${translations[currentLang].noHistory}</div>`;
+        return;
+      }
+
+      filtered.forEach(conv => {
+        const item = document.createElement('div');
+        item.className = 'history-card-item glass-card';
+        item.innerHTML = `
+          <div>
+            <div style="font-weight: 600; font-size: 1rem;"><i class="fas fa-comments accent-text" style="margin-right:8px;"></i> ${escapeHtml(conv.title)}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top:4px;">${conv.createdAt} | ${conv.messages.length} messages</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary open-chat-btn" style="font-size:0.8rem;"><i class="fas fa-folder-open"></i></button>
+            <button class="btn-secondary edit-chat-btn" style="font-size:0.8rem;"><i class="fas fa-pen"></i></button>
+            <button class="btn-secondary del-chat-btn" style="font-size:0.8rem; color:#FF6B6B;"><i class="fas fa-trash"></i></button>
+          </div>
+        `;
+
+        item.querySelector('.open-chat-btn').addEventListener('click', () => {
+          currentChatId = conv.id;
+          renderSidebarHistory();
+          renderChatMessages();
+          switchView('chat');
+        });
+
+        item.querySelector('.edit-chat-btn').addEventListener('click', (e) => renameConversation(conv.id, e));
+        item.querySelector('.del-chat-btn').addEventListener('click', (e) => deleteConversation(conv.id, e));
+
+        fullHistoryContainer.appendChild(item);
+      });
+    }
+
+    function setupFaqAccordion() {
+      const faqItems = document.querySelectorAll('.faq-item');
+      faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        question.addEventListener('click', () => {
+          const isOpen = item.classList.contains('active');
+          faqItems.forEach(i => i.classList.remove('active'));
+          if (!isOpen) {
+            item.classList.add('active');
+          }
+        });
+      });
+    }
+
+    /* ==========================================================================
+       7. CHAT INTERACTIONS & REAL AI API INTEGRATION
+       ========================================================================== */
+    function setSendingState(sending) {
+      isSending = sending;
+      sendMessageBtn.disabled = sending;
+    }
+
+    function buildApiMessages(rawMessages) {
+      const cleaned = rawMessages
+        .filter(m => m && (m.sender === 'user' || m.sender === 'ai') && typeof m.text === 'string' && m.text.trim())
+        .map(m => ({ sender: m.sender, text: m.text.trim() }));
+
+      let recent = cleaned.slice(-20);
+      while (recent.length > 0 && recent[0].sender !== 'user') {
+        recent.shift();
+      }
+      while (recent.length > 0 && recent[recent.length - 1].sender !== 'user') {
+        recent.pop();
+      }
+      return recent;
+    }
+
+    function showChatError(message) {
+      removeTypingIndicator();
+      showToast(message);
+      const existingErr = chatMessagesEl.querySelector('[data-error-row="true"]');
+      if (existingErr) existingErr.remove();
+
+      const row = document.createElement('div');
+      row.className = 'message-row ai-row';
+      row.setAttribute('data-error-row', 'true');
+      row.innerHTML = `
+        <div class="avatar ai-avatar"><i class="fas fa-exclamation-triangle"></i></div>
+        <div>
+          <div class="message-bubble" style="border-left-color: #FF6B6B;">${escapeHtml(message)}</div>
+        </div>
+      `;
+      chatMessagesEl.appendChild(row);
+      scrollToBottom();
+    }
+
+    function mapHttpErrorToMessage(status, serverMessage) {
+      const dict = translations[currentLang];
+      if (serverMessage && typeof serverMessage === 'string') return serverMessage;
+      if (status === 429) return dict.errRateLimit;
+      if (status === 504) return dict.errTimeout;
+      if (status === 503) return dict.errUnavailable;
+      return dict.errServer;
+    }
+
+    function safeParseJson(rawText) {
+      if (!rawText || typeof rawText !== 'string') return null;
+      try {
+        return JSON.parse(rawText);
+      } catch {
+        return null;
+      }
+    }
+
+    function looksLikeHtml(text, contentType) {
+      if (contentType && contentType.includes('text/html')) return true;
+      const trimmed = (text || '').trimStart().toLowerCase();
+      return trimmed.startsWith('<!doctype') || trimmed.startsWith('<html') || trimmed.startsWith('<');
+    }
+
+    async function requestAiReply(apiMessages, onChunk) {
+      let response;
+      try {
+        response = await fetch('/api/chat', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'text/event-stream, application/json'
+          },
+          body: JSON.stringify({
+            messages: apiMessages,
+            lang: currentLang
+          })
+        });
+      } catch (_networkErr) {
+        throw new Error(translations[currentLang].errNetwork);
+      }
+
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
+
+      if (!response.ok) {
+        let serverError = '';
+        let rawBody = '';
+        try {
+          rawBody = await response.text();
+        } catch {
+          rawBody = '';
+        }
+        if (contentType.includes('application/json') || !looksLikeHtml(rawBody, contentType)) {
+          const errData = safeParseJson(rawBody);
+          if (errData && typeof errData.error === 'string') {
+            serverError = errData.error;
+          }
+        }
+        if (!serverError && looksLikeHtml(rawBody, contentType)) {
+          serverError = `${translations[currentLang].errHtmlResponse} (HTTP ${response.status})`;
+        }
+        throw new Error(mapHttpErrorToMessage(response.status, serverError));
+      }
+
+      if (!contentType.includes('text/event-stream') || !response.body) {
+        const rawBody = await response.text();
+        if (looksLikeHtml(rawBody, contentType)) {
+          throw new Error(`${translations[currentLang].errHtmlResponse} (HTTP ${response.status})`);
+        }
+        const data = safeParseJson(rawBody);
+        if (!data) {
+          throw new Error(translations[currentLang].errServer);
+        }
+        const reply = typeof data.reply === 'string' ? data.reply : '';
+        if (!reply.trim()) {
+          throw new Error(translations[currentLang].errServer);
+        }
+        if (onChunk) onChunk(reply);
+        return reply;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let fullText = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const events = buffer.split('\n\n');
+        buffer = events.pop() || '';
+
+        for (const rawEvent of events) {
+          const lines = rawEvent.split('\n');
+          let eventType = 'message';
+          let dataLine = '';
+          for (const line of lines) {
+            if (line.startsWith('event:')) {
+              eventType = line.slice(6).trim();
+            } else if (line.startsWith('data:')) {
+              dataLine += line.slice(5).trim();
+            }
+          }
+          if (!dataLine) continue;
+
+          let parsed;
+          try {
+            parsed = JSON.parse(dataLine);
+          } catch {
+            continue;
+          }
+
+          if (eventType === 'chunk' && parsed && typeof parsed.text === 'string') {
+            fullText += parsed.text;
+            if (onChunk) onChunk(fullText);
+          } else if (eventType === 'error') {
+            throw new Error((parsed && parsed.error) || translations[currentLang].errServer);
+          } else if (eventType === 'done') {
+            if (!fullText.trim()) {
+              throw new Error(translations[currentLang].errServer);
+            }
+            return fullText;
+          }
+        }
+      }
+
+      if (!fullText.trim()) {
+        throw new Error(translations[currentLang].errServer);
+      }
+      return fullText;
+    }
+
+    async function handleSendMessage() {
+      if (isSending) {
+        showToast(translations[currentLang].requestInProgress);
+        return;
+      }
+
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      const conv = getCurrentConversation();
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      // Add User Message
+      conv.messages.push({ sender: 'user', text: text, timestamp: timeStr });
+
+      // Auto Title first message
+      if (conv.messages.length === 2 && (conv.title.includes('কথোপকথন') || conv.title === 'New Conversation')) {
+        conv.title = text.slice(0, 25) + '...';
+      }
+
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+      saveConversations();
+      renderChatMessages();
+
+      const apiMessages = buildApiMessages(conv.messages);
+      setSendingState(true);
+      showTypingIndicator();
+
+      let streamingBubble = null;
+      let aiMsgObj = null;
+
+      try {
+        await requestAiReply(apiMessages, (partialText) => {
+          if (!aiMsgObj) {
+            removeTypingIndicator();
+            aiMsgObj = {
+              sender: 'ai',
+              text: partialText,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            conv.messages.push(aiMsgObj);
+            renderChatMessages();
+            const bubbles = chatMessagesEl.querySelectorAll('.message-row.ai-row .message-bubble');
+            streamingBubble = bubbles[bubbles.length - 1] || null;
+          } else {
+            aiMsgObj.text = partialText;
+            if (streamingBubble) {
+              streamingBubble.innerHTML = formatMessageText(partialText);
+              scrollToBottom();
+            }
+          }
+        });
+        saveConversations();
+        renderChatMessages();
+      } catch (err) {
+        if (aiMsgObj && !aiMsgObj.text.trim()) {
+          conv.messages.pop();
+        }
+        saveConversations();
+        renderChatMessages();
+        showChatError(err && err.message ? err.message : translations[currentLang].errServer);
+      } finally {
+        setSendingState(false);
+      }
+    }
+
+    async function triggerRegenerate(targetIdx) {
+      if (isSending) {
+        showToast(translations[currentLang].requestInProgress);
+        return;
+      }
+
+      const conv = getCurrentConversation();
+      if (!conv || conv.messages.length === 0) return;
+
+      const idx = typeof targetIdx === 'number' ? targetIdx : conv.messages.length - 1;
+      const prefixMessages = conv.messages.slice(0, idx);
+      let apiMessages = buildApiMessages(prefixMessages);
+
+      if (apiMessages.length === 0) {
+        apiMessages = [
+          {
+            sender: 'user',
+            text: currentLang === 'en'
+              ? 'Hello! Briefly introduce yourself as Swad AI and ask how you can help.'
+              : 'হ্যালো! সংক্ষেপে Swad AI হিসেবে নিজের পরিচয় দিয়ে কীভাবে সাহায্য করতে পারো বলো।'
+          }
+        ];
+      }
+
+      setSendingState(true);
+      showTypingIndicator();
+
+      let streamingBubble = null;
+      let aiMsgObj = null;
+
+      try {
+        await requestAiReply(apiMessages, (partialText) => {
+          if (!aiMsgObj) {
+            removeTypingIndicator();
+            conv.messages.splice(idx);
+            aiMsgObj = {
+              sender: 'ai',
+              text: partialText,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            conv.messages.push(aiMsgObj);
+            renderChatMessages();
+            const bubbles = chatMessagesEl.querySelectorAll('.message-row.ai-row .message-bubble');
+            streamingBubble = bubbles[bubbles.length - 1] || null;
+          } else {
+            aiMsgObj.text = partialText;
+            if (streamingBubble) {
+              streamingBubble.innerHTML = formatMessageText(partialText);
+              scrollToBottom();
+            }
+          }
+        });
+        saveConversations();
+        renderChatMessages();
+      } catch (err) {
+        showChatError(err && err.message ? err.message : translations[currentLang].errServer);
+      } finally {
+        setSendingState(false);
+      }
+    }
+
+    function showTypingIndicator() {
+      removeTypingIndicator();
+      const row = document.createElement('div');
+      row.className = 'message-row ai-row';
+      row.id = 'typingRow';
+      row.innerHTML = `
+        <div class="avatar ai-avatar">S</div>
+        <div class="message-bubble">
+          <div class="typing-indicator">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+        </div>
+      `;
+      chatMessagesEl.appendChild(row);
+      scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById('typingRow');
+      if (el) el.remove();
+    }
+
+    function scrollToBottom() {
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    /* ==========================================================================
+       8. UTILITY FUNCTIONS & EVENT LISTENERS
+       ========================================================================== */
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatMessageText(text) {
+      let escaped = escapeHtml(text);
+      // Format ```code blocks```
+      escaped = escaped.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+      // Format `inline code`
+      escaped = escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
+      // Format line breaks
+      escaped = escaped.replace(/\n/g, '<br>');
+      return escaped;
+    }
+
+    function copyToClipboard(text) {
+      const dummy = document.createElement('textarea');
+      document.body.appendChild(dummy);
+      dummy.value = text;
+      dummy.select();
+      document.execCommand('copy');
+      document.body.removeChild(dummy);
+      showToast(translations[currentLang].copied);
+    }
+
+    // Input Auto Grow & Keyboard listeners
+    chatInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = (this.scrollHeight) + 'px';
+    });
+
+    chatInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage();
+      }
+    });
+
+    sendMessageBtn.addEventListener('click', handleSendMessage);
+    quickNewChatBtn.addEventListener('click', () => createNewConversation(true));
+
+    // Suggestions chips click
+    document.querySelectorAll('.prompt-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (isSending) {
+          showToast(translations[currentLang].requestInProgress);
+          return;
+        }
+        const prompt = chip.getAttribute('data-prompt');
+        chatInput.value = prompt;
+        switchView('chat');
+        handleSendMessage();
+      });
+    });
+
+    // Searches
+    sidebarSearchInput.addEventListener('input', (e) => renderSidebarHistory(e.target.value));
+    fullHistorySearchInput.addEventListener('input', (e) => renderFullHistory(e.target.value));
+
+    // Theme & Settings
+    themeToggleBtn.addEventListener('click', () => {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
+    settingThemeToggle.addEventListener('click', () => {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
+
+    langSelect.addEventListener('change', (e) => {
+      applyLanguage(e.target.value);
+      renderSidebarHistory();
+      renderFullHistory();
+    });
+
+    clearAllHistoryBtn.addEventListener('click', () => {
+      if (confirm(currentLang === 'bn' ? 'আপনি কি নিশ্চিত যে সমস্ত চ্যাট ইতিহাস ডিলিট করবেন?' : 'Are you sure you want to clear all history?')) {
+        conversations = [];
+        createNewConversation(false);
+        saveConversations();
+        renderFullHistory();
+        showToast(translations[currentLang].clearedAll);
+      }
+    });
+
+    /* ==========================================================================
+       9. BACKGROUND CANVAS ANIMATION
+       ========================================================================== */
+    function setupNeuralCanvas() {
+      const canvas = document.getElementById('neuralCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const particles = Array.from({ length: 25 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        radius: Math.random() * 2 + 1
+      }));
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = '#E0A96D';
+        ctx.strokeStyle = 'rgba(224, 169, 109, 0.15)';
+        ctx.lineWidth = 0.8;
+
+        particles.forEach((p, i) => {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (dist < 140) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+          }
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    // Run Initialization on Load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
